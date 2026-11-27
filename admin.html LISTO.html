@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Barbería Urbana Conce</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark text-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary">
+        <div class="container">
+            <a class="navbar-brand text-warning fw-bold" href="index.html">URBANA CONCE | ADMIN</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Volver a la web</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-5">
+
+        <div id="seccionLogin" class="row justify-content-center">
+            <div class="col-md-4">
+                <div class="bg-black p-4 border border-secondary rounded">
+                    <h4 class="text-warning mb-3 text-center">Acceso Barberos</h4>
+                    <div id="errorLogin" class="alert alert-danger d-none py-2">Usuario o clave incorrectos.</div>
+                    
+                    <div class="mb-3">
+                        <label for="userAdmin" class="form-label">Usuario</label>
+                        <input type="text" id="userAdmin" class="form-control bg-dark text-light border-secondary">
+                    </div>
+                    <div class="mb-3">
+                        <label for="passAdmin" class="form-label">Contraseña</label>
+                        <input type="password" id="passAdmin" class="form-control bg-dark text-light border-secondary">
+                    </div>
+                    <button class="btn btn-warning w-100 fw-bold" onclick="entrarAdmin()">Ingresar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="seccionPanel" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-light mb-0">Agenda de Reservas</h2>
+                <button class="btn btn-outline-secondary btn-sm" onclick="salirAdmin()">Cerrar sesión</button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-dark table-striped table-bordered border-secondary align-middle">
+                    <thead>
+                        <tr>
+                            <th class="text-warning">Cliente</th>
+                            <th class="text-warning">Celular</th>
+                            <th class="text-warning">Servicio</th>
+                            <th class="text-warning">Barbero</th>
+                            <th class="text-warning">Fecha</th>
+                            <th class="text-warning">Hora</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaReservas">
+                    </tbody>
+                </table>
+            </div>
+            
+            <button class="btn btn-outline-danger mt-3" onclick="limpiarTodo()">Borrar todo el registro</button>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        window.onload = function() {
+            var datosGuardados = localStorage.getItem("listaReservas");
+            if (datosGuardados == null) {
+                let iniciales = [
+                    { nom: "Diego Tapia", cel: "+56911223344", serv: "Corte Tradicional", barb: "Matías", dia: "2026-11-28", hr: "15:00" },
+                    { nom: "Felipe Ortiz", cel: "+56955667788", serv: "Perfilado de Barba", barb: "Lucas", dia: "2026-11-28", hr: "16:30" },
+                    { nom: "Martín Silva", cel: "+56999887766", serv: "Degradado + Barba", barb: "Matías", dia: "2026-11-28", hr: "17:00" }
+                ];
+                localStorage.setItem("listaReservas", JSON.stringify(iniciales));
+            }
+        };
+
+        function entrarAdmin() {
+            var usuario = document.getElementById("userAdmin").value;
+            var clave = document.getElementById("passAdmin").value;
+            var error = document.getElementById("errorLogin");
+
+            if (usuario == "admin" && clave == "1234") {
+                error.classList.add("d-none");
+                document.getElementById("seccionLogin").style.display = "none";
+                document.getElementById("seccionPanel").style.display = "block";
+                cargarTabla();
+            } else {
+                error.classList.remove("d-none");
+            }
+        }
+
+        function salirAdmin() {
+            document.getElementById("seccionPanel").style.display = "none";
+            document.getElementById("seccionLogin").style.display = "flex";
+            document.getElementById("passAdmin").value = "";
+        }
+
+        function cargarTabla() {
+            var datosGuardados = localStorage.getItem("listaReservas");
+            let cuerpoTabla = document.getElementById("tablaReservas");
+            cuerpoTabla.innerHTML = "";
+
+            if (datosGuardados) {
+                let arreglo = JSON.parse(datosGuardados);
+
+                if (arreglo.length == 0) {
+                    cuerpoTabla.innerHTML = "<tr><td colspan='7' class='text-center text-secondary'>No hay reservas todavía.</td></tr>";
+                    return;
+                }
+
+                for (let i = 0; i < arreglo.length; i++) {
+                    let r = arreglo[i];
+                    let celMostrar = r.cel ? r.cel : "-";
+                    let barbMostrar = r.barb ? r.barb : "-";
+
+                    cuerpoTabla.innerHTML += "<tr>" +
+                                             "<td>" + r.nom + "</td>" +
+                                             "<td>" + celMostrar + "</td>" +
+                                             "<td>" + r.serv + "</td>" +
+                                             "<td>" + barbMostrar + "</td>" +
+                                             "<td>" + r.dia + "</td>" +
+                                             "<td>" + r.hr + "</td>" +
+                                             "<td><button class='btn btn-danger btn-sm' onclick='borrarUna(" + i + ")'>Eliminar</button></td>" +
+                                             "</tr>";
+                }
+            } else {
+                cuerpoTabla.innerHTML = "<tr><td colspan='7' class='text-center text-secondary'>No hay reservas todavía.</td></tr>";
+            }
+        }
+
+        function borrarUna(posicion) {
+            if (confirm("¿Quieres eliminar esta reserva?")) {
+                var datosGuardados = localStorage.getItem("listaReservas");
+                let arreglo = JSON.parse(datosGuardados);
+                arreglo.splice(posicion, 1);
+                localStorage.setItem("listaReservas", JSON.stringify(arreglo));
+                cargarTabla();
+            }
+        }
+
+        function limpiarTodo() {
+            if (confirm("¿Seguro que quieres borrar todas las reservas?")) {
+                localStorage.setItem("listaReservas", JSON.stringify([]));
+                cargarTabla();
+            }
+        }
+    </script>
+</body>
+</html>
